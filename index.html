@@ -1,2135 +1,384 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="description" content="Stream anime in HD quality. Watch trending, top rated, airing, and upcoming anime series free.">
-  <meta name="theme-color" content="#050505">
-  <meta property="og:title" content="CoolsAnime - Watch anime online free in HD">
-  <meta property="og:description" content="Watch your favorite anime in HD. Trending, top rated, and latest episodes.">
-  <meta property="og:type" content="website">
-  <title>CoolsAnime - Watch anime online free in HD</title>
-  <style>
-    /* ==================== CSS VARIABLES & RESET ==================== */
-    :root {
-      --bg: #050505;
-      --surface: #0a0a0a;
-      --surface-2: #111111;
-      --surface-3: #1a1a1a;
-      --primary: #8b5cf6;
-      --primary-glow: rgba(139, 92, 246, 0.35);
-      --secondary: #a78bfa;
-      --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --border: rgba(255, 255, 255, 0.08);
-      --radius: 12px;
-      --radius-lg: 16px;
-      --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html,
-    body {
-      overflow-x: hidden;
-      max-width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    img {
-      max-width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: none;
-      background: none;
-      color: inherit;
-    }
-
-    ul,
-    ol {
-      list-style: none;
-    }
-
-    /* ==================== UTILITIES ==================== */
-    .glass {
-      background: rgba(17, 17, 17, 0.75);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-    }
-
-    .skeleton {
-      background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
-      background-size: 200% 100%;
-      animation: skeleton-loading 1.5s infinite;
-      border-radius: var(--radius);
-    }
-
-    @keyframes skeleton-loading {
-      0% {
-        background-position: 200% 0;
-      }
-      100% {
-        background-position: -200% 0;
-      }
-    }
-
-    .fade-in {
-      animation: fadeIn 0.5s ease forwards;
-      opacity: 0;
-    }
-
-    @keyframes fadeIn {
-      to {
-        opacity: 1;
-      }
-    }
-
-    .text-gradient {
-      background: linear-gradient(135deg, var(--primary), var(--secondary));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .clamp-2 {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .clamp-3 {
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* ==================== HEADER ==================== */
-    .header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 64px;
-      z-index: 1000;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 clamp(12px, 3vw, 32px);
-      transition: var(--transition);
-    }
-
-    .header.scrolled {
-      background: rgba(5, 5, 5, 0.9);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .header-left,
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .menu-btn {
-      width: 40px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 10px;
-      transition: var(--transition);
-    }
-
-    .menu-btn:hover {
-      background: var(--surface-2);
-    }
-
-    .menu-btn svg {
-      width: 22px;
-      height: 22px;
-      stroke: var(--text);
-    }
-
-    /* Logo with image (centered, responsive) */
-    .logo {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0;
-      line-height: 1;
-    }
-    .logo img {
-      max-height: 44px;
-      width: auto;
-      max-width: 180px;
-      object-fit: contain;
-      display: block;
-      border-radius: 8px;
-      transition: transform 0.2s ease;
-    }
-    .logo:hover img {
-      transform: scale(1.02);
-    }
-    @media (max-width: 640px) {
-      .logo img {
-        max-height: 36px;
-        max-width: 140px;
-      }
-    }
-
-    .search-btn {
-      width: 40px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 10px;
-      transition: var(--transition);
-    }
-
-    .search-btn:hover {
-      background: var(--surface-2);
-    }
-
-    .search-btn svg {
-      width: 20px;
-      height: 20px;
-      stroke: var(--text);
-    }
-
-    /* ==================== MOBILE SIDEBAR ==================== */
-    .sidebar-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(4px);
-      z-index: 1100;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-    }
-
-    .sidebar-overlay.active {
-      opacity: 1;
-      pointer-events: all;
-    }
-
-    .sidebar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: min(280px, 80vw);
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      z-index: 1101;
-      transform: translateX(-100%);
-      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-      display: flex;
-      flex-direction: column;
-      padding: 20px;
-    }
-
-    .sidebar.active {
-      transform: translateX(0);
-    }
-
-    .sidebar-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 24px;
-    }
-    .sidebar-header .logo img {
-      max-height: 40px;
-      max-width: 150px;
-    }
-
-    .sidebar-close {
-      width: 36px;
-      height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 8px;
-    }
-
-    .sidebar-close:hover {
-      background: var(--surface-2);
-    }
-
-    .sidebar-close svg {
-      width: 20px;
-      height: 20px;
-      stroke: var(--text);
-    }
-
-    .sidebar-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex: 1;
-    }
-
-    .sidebar-nav a {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      transition: var(--transition);
-    }
-
-    .sidebar-nav a:hover,
-    .sidebar-nav a.active {
-      background: rgba(139, 92, 246, 0.12);
-      color: var(--primary);
-    }
-
-    .sidebar-nav a svg {
-      width: 20px;
-      height: 20px;
-      stroke: currentColor;
-      flex-shrink: 0;
-    }
-
-    /* ==================== SEARCH OVERLAY ==================== */
-    .search-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 5, 5, 0.95);
-      backdrop-filter: blur(20px);
-      z-index: 1200;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-      display: flex;
-      flex-direction: column;
-      padding: clamp(16px, 4vw, 48px);
-    }
-
-    .search-overlay.active {
-      opacity: 1;
-      pointer-events: all;
-    }
-
-    .search-top {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .search-input-wrap {
-      flex: 1;
-      position: relative;
-    }
-
-    .search-input-wrap svg {
-      position: absolute;
-      left: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 20px;
-      height: 20px;
-      stroke: var(--text-muted);
-      pointer-events: none;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 14px 16px 14px 48px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      color: var(--text);
-      font-size: 1rem;
-      outline: none;
-      transition: var(--transition);
-    }
-
-    .search-input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-glow);
-    }
-
-    .search-close {
-      width: 44px;
-      height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 12px;
-      background: var(--surface-2);
-    }
-
-    .search-close:hover {
-      background: var(--surface-3);
-    }
-
-    .search-close svg {
-      width: 22px;
-      height: 22px;
-      stroke: var(--text);
-    }
-
-    .search-suggestions {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      overflow-y: auto;
-      padding-bottom: 40px;
-      width: 100%;
-    }
-
-    .search-suggestions::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .search-suggestions::-webkit-scrollbar-thumb {
-      background: var(--surface-3);
-      border-radius: 3px;
-    }
-
-    .search-empty {
-      text-align: center;
-      color: var(--text-muted);
-      padding: 48px 16px;
-      font-size: 1rem;
-    }
-
-    /* ==================== SEARCH RESULT ITEM (LIST STYLE) ==================== */
-    .search-result-item {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      background: var(--surface-2);
-      border-radius: var(--radius);
-      padding: 10px 14px;
-      transition: var(--transition);
-      cursor: pointer;
-      border: 1px solid transparent;
-      width: 100%;
-    }
-
-    .search-result-item:hover {
-      background: var(--surface-3);
-      border-color: var(--border);
-    }
-
-    .search-result-img {
-      width: 50px;
-      height: 70px;
-      border-radius: 8px;
-      object-fit: cover;
-      flex-shrink: 0;
-      background: var(--surface-3);
-    }
-
-    .search-result-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .search-result-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-bottom: 6px;
-    }
-
-    .search-result-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .search-result-meta .badge {
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      font-size: 0.65rem;
-      background: rgba(255,255,255,0.08);
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    /* Override search result badge colors to match anime card badges exactly */
-    .search-result-meta .badge.badge-hd {
-      background: #ef4444;
-      color: #fff;
-    }
-    .search-result-meta .badge.badge-score {
-      background: rgba(0,0,0,0.6);
-      color: #fbbf24;
-    }
-    .search-result-meta .badge.badge-ep {
-      background: var(--primary);
-      color: #fff;
-    }
-    .search-result-meta .badge.badge-type {
-      background: rgba(255,255,255,0.15);
-      color: #fff;
-    }
-
-    /* ==================== HERO SLIDER ==================== */
-    .hero {
-      position: relative;
-      width: 100%;
-      height: clamp(500px, 70vh, 900px);
-      overflow: hidden;
-      margin-top: 0;
-    }
-
-    .hero-slide {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.8s ease;
-      z-index: 1;
-    }
-
-    .hero-slide.active {
-      opacity: 1;
-      pointer-events: all;
-      z-index: 2;
-    }
-
-    #heroSlides>.hero-slide:first-child {
-      animation: heroSlideFadeIn 0.6s ease forwards;
-    }
-
-    @keyframes heroSlideFadeIn {
-      from {
-        opacity: 0;
-      }
-      to {
-        opacity: 1;
-      }
-    }
-
-    .hero-bg {
-      position: absolute;
-      inset: 0;
-      background-size: cover;
-      background-position: center top;
-      transition: transform 8s ease;
-    }
-
-    .hero-slide.active .hero-bg {
-      transform: scale(1.08);
-    }
-
-    .hero-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, var(--bg) 0%, rgba(5, 5, 5, 0.7) 40%, rgba(5, 5, 5, 0.3) 100%);
-    }
-
-    .hero-content {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      padding: clamp(24px, 5vw, 64px);
-      padding-bottom: clamp(40px, 8vh, 100px);
-      z-index: 3;
-      max-width: 900px;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      background: rgba(139, 92, 246, 0.2);
-      border: 1px solid rgba(139, 92, 246, 0.3);
-      border-radius: 20px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 16px;
-    }
-
-    .hero-title {
-      font-size: clamp(1.8rem, 4vw + 0.5rem, 3.5rem);
-      font-weight: 800;
-      line-height: 1.1;
-      margin-bottom: 12px;
-      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
-    }
-
-    .hero-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    .hero-meta .score {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      color: #fbbf24;
-      font-weight: 700;
-    }
-
-    .hero-meta .score svg {
-      width: 16px;
-      height: 16px;
-      fill: #fbbf24;
-    }
-
-    .hero-meta .dot {
-      width: 4px;
-      height: 4px;
-      background: var(--text-muted);
-      border-radius: 50%;
-    }
-
-    .hero-genres {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .hero-genre {
-      padding: 4px 10px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .hero-synopsis {
-      font-size: clamp(0.85rem, 1vw + 0.2rem, 1rem);
-      color: var(--text-muted);
-      line-height: 1.6;
-      margin-bottom: 24px;
-      max-width: 600px;
-    }
-
-    .hero-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 24px;
-      border-radius: var(--radius);
-      font-size: 0.9rem;
-      font-weight: 700;
-      transition: var(--transition);
-      white-space: nowrap;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), #7c3aed);
-      color: #fff;
-      box-shadow: 0 4px 20px var(--primary-glow);
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 30px var(--primary-glow);
-    }
-
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.14);
-    }
-
-    .hero-dots {
-      position: absolute;
-      bottom: clamp(20px, 4vh, 40px);
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 8px;
-      z-index: 4;
-    }
-
-    .hero-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.3);
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    .hero-dot.active {
-      background: var(--primary);
-      width: 24px;
-      border-radius: 4px;
-    }
-
-    .hero-arrows {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      padding: 0 clamp(8px, 2vw, 24px);
-      z-index: 4;
-      pointer-events: none;
-    }
-
-    .hero-arrow {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.4);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: all;
-      transition: var(--transition);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .hero-arrow:hover {
-      background: rgba(0, 0, 0, 0.6);
-      transform: scale(1.1);
-    }
-
-    .hero-arrow svg {
-      width: 20px;
-      height: 20px;
-      stroke: #fff;
-    }
-
-    .hero-arrow.prev {
-      left: 0;
-    }
-
-    .hero-arrow.next {
-      right: 0;
-    }
-
-    /* ==================== HERO SKELETON LOADING ==================== */
-    .hero-skeleton-bg {
-      background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%);
-      background-size: 200% 200%;
-      animation: heroSkeletonPulse 2s ease-in-out infinite;
-    }
-
-    @keyframes heroSkeletonPulse {
-      0% {
-        background-position: 0% 50%;
-      }
-      50% {
-        background-position: 100% 50%;
-      }
-      100% {
-        background-position: 0% 50%;
-      }
-    }
-
-    .hero-skeleton-badge {
-      width: 80px;
-      height: 28px;
-      background: rgba(139, 92, 246, 0.15);
-      border-radius: 20px;
-      margin-bottom: 16px;
-      animation: skeleton-loading 1.5s infinite;
-    }
-
-    .hero-skeleton-title {
-      width: 60%;
-      height: clamp(36px, 4vw, 56px);
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 8px;
-      margin-bottom: 12px;
-      animation: skeleton-loading 1.5s infinite;
-    }
-
-    .hero-skeleton-meta {
-      width: 40%;
-      height: 20px;
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 6px;
-      margin-bottom: 16px;
-      animation: skeleton-loading 1.5s infinite;
-    }
-
-    .hero-skeleton-genres {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .hero-skeleton-genres span {
-      width: 60px;
-      height: 22px;
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 6px;
-      animation: skeleton-loading 1.5s infinite;
-    }
-
-    .hero-skeleton-synopsis {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 24px;
-      max-width: 600px;
-    }
-
-    .hero-skeleton-synopsis span {
-      height: 14px;
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 4px;
-      animation: skeleton-loading 1.5s infinite;
-    }
-
-    .hero-skeleton-synopsis span:nth-child(1) {
-      width: 100%;
-    }
-
-    .hero-skeleton-synopsis span:nth-child(2) {
-      width: 85%;
-    }
-
-    .hero-skeleton-synopsis span:nth-child(3) {
-      width: 60%;
-    }
-
-    .hero-skeleton-buttons {
-      display: flex;
-      gap: 12px;
-    }
-
-    .hero-skeleton-buttons span {
-      width: 140px;
-      height: 44px;
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: var(--radius);
-      animation: skeleton-loading 1.5s infinite;
-    }
-
-    .hero-skeleton-buttons span:nth-child(2) {
-      width: 100px;
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    /* ==================== WIDGET SECTIONS ==================== */
-    .section {
-      padding: clamp(24px, 4vw, 48px) clamp(12px, 3vw, 32px);
-      max-width: 1600px;
-      margin: 0 auto;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 20px;
-    }
-
-    .section-title {
-      font-size: clamp(1.1rem, 1.5vw + 0.3rem, 1.5rem);
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .section-title svg {
-      width: 22px;
-      height: 22px;
-      stroke: var(--primary);
-    }
-
-    .section-link {
-      font-size: 0.85rem;
-      color: var(--primary);
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      transition: var(--transition);
-    }
-
-    .section-link:hover {
-      gap: 8px;
-    }
-
-    .section-link svg {
-      width: 16px;
-      height: 16px;
-      stroke: currentColor;
-    }
-
-    /* ==================== SLIDER / CAROUSEL ==================== */
-    .slider-wrap {
-      position: relative;
-      overflow: hidden;
-      border-radius: var(--radius-lg);
-    }
-
-    .slider-track {
-      display: flex;
-      gap: clamp(12px, 1.5vw, 20px);
-      overflow-x: auto;
-      overflow-y: hidden;
-      scroll-behavior: smooth;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      padding: 4px 0 16px;
-      touch-action: pan-y;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .slider-track::-webkit-scrollbar {
-      display: none;
-    }
-
-    .slider-track.dragging {
-      scroll-behavior: auto;
-      cursor: grabbing;
-    }
-
-    .slider-arrow {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 5;
-      opacity: 0;
-      transition: opacity 0.3s ease, transform 0.2s ease;
-      color: #fff;
-    }
-
-    .slider-wrap:hover .slider-arrow {
-      opacity: 1;
-    }
-
-    .slider-arrow:hover {
-      transform: translateY(-50%) scale(1.1);
-      background: rgba(0, 0, 0, 0.8);
-    }
-
-    .slider-arrow.prev {
-      left: 8px;
-    }
-
-    .slider-arrow.next {
-      right: 8px;
-    }
-
-    .slider-arrow svg {
-      width: 18px;
-      height: 18px;
-      stroke: currentColor;
-    }
-
-    @media (max-width: 768px) {
-      .slider-arrow {
-        display: none;
-      }
-    }
-
-    /* ==================== ANIME CARD ==================== */
-    .anime-card {
-      flex: 0 0 auto;
-      width: clamp(140px, 18vw, 200px);
-      position: relative;
-      border-radius: var(--radius);
-      overflow: hidden;
-      background: var(--surface-2);
-      transition: transform 0.35s ease, box-shadow 0.35s ease;
-      cursor: pointer;
-    }
-
-    .anime-card:hover {
-      transform: scale(1.05) translateY(-4px);
-      box-shadow: 0 20px 40px rgba(139, 92, 246, 0.18);
-    }
-
-    .anime-card .card-img-wrap {
-      position: relative;
-      aspect-ratio: 2/3;
-      overflow: hidden;
-      background: var(--surface-3);
-    }
-
-    .anime-card .card-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.5s ease;
-    }
-
-    .anime-card:hover .card-img-wrap img {
-      transform: scale(1.1);
-    }
-
-    .anime-card .card-gradient {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 50%);
-      pointer-events: none;
-    }
-
-    .anime-card .card-badges {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      z-index: 2;
-    }
-
-    .anime-card .badge {
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 0.65rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    .badge-hd {
-      background: #ef4444;
-      color: #fff;
-    }
-
-    .badge-score {
-      background: rgba(0, 0, 0, 0.6);
-      color: #fbbf24;
-      backdrop-filter: blur(4px);
-    }
-
-    .badge-ep {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .badge-type {
-      background: rgba(255, 255, 255, 0.15);
-      color: #fff;
-    }
-
-    .anime-card .card-info {
-      padding: 10px 12px 14px;
-    }
-
-    .anime-card .card-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-      line-height: 1.3;
-      margin-bottom: 4px;
-      color: var(--text);
-    }
-
-    .anime-card .card-meta {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .anime-card .card-meta .dot {
-      width: 3px;
-      height: 3px;
-      background: var(--text-muted);
-      border-radius: 50%;
-    }
-
-    /* ==================== SKELETON CARDS ==================== */
-    .skeleton-card {
-      flex: 0 0 auto;
-      width: clamp(140px, 18vw, 200px);
-    }
-
-    .skeleton-img {
-      aspect-ratio: 2/3;
-      border-radius: var(--radius);
-      margin-bottom: 10px;
-    }
-
-    .skeleton-text {
-      height: 14px;
-      border-radius: 6px;
-      margin-bottom: 8px;
-    }
-
-    .skeleton-text.short {
-      width: 60%;
-    }
-
-    /* ==================== FOOTER ==================== */
-    .footer {
-      border-top: 1px solid var(--border);
-      padding: clamp(24px, 4vw, 40px) clamp(16px, 3vw, 32px);
-      text-align: center;
-      margin-top: 40px;
-    }
-
-    .footer-text {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-
-    .footer-social {
-      display: flex;
-      justify-content: center;
-      gap: 16px;
-    }
-
-    .footer-social a {
-      width: 36px;
-      height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      transition: var(--transition);
-    }
-
-    .footer-social a:hover {
-      background: var(--primary);
-      border-color: var(--primary);
-      transform: translateY(-2px);
-    }
-
-    .footer-social a svg {
-      width: 16px;
-      height: 16px;
-      stroke: var(--text-muted);
-    }
-
-    .footer-social a:hover svg {
-      stroke: #fff;
-    }
-
-    /* ==================== RESPONSIVE ==================== */
-    @media (max-width: 640px) {
-      .hero {
-        height: clamp(420px, 85vh, 600px);
-      }
-      .hero-content {
-        padding: 20px;
-        padding-bottom: 60px;
-      }
-      .hero-arrows {
-        display: none;
-      }
-      .btn {
-        padding: 10px 18px;
-        font-size: 0.85rem;
-      }
-      .anime-card {
-        width: 140px;
-      }
-      .search-result-item {
-        padding: 10px 12px;
-        gap: 10px;
-      }
-      .search-result-img {
-        width: 44px;
-        height: 62px;
-      }
-    }
-
-    @media (min-width: 641px) and (max-width: 1024px) {
-      .anime-card {
-        width: 160px;
-      }
-    }
-
-    @media (min-width: 1025px) {
-      .anime-card {
-        width: 180px;
-      }
-    }
-
-    @media (min-width: 1400px) {
-      .anime-card {
-        width: 200px;
-      }
-    }
-
-    /* Reduced motion */
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="CoolsAnime — Your Universe of Anime. Discover, track and stream anime with metadata from AniList.">
+<meta name="theme-color" content="#090B10">
+<title>CoolsAnime — Your Universe of Anime.</title>
+<link id="favicon" rel="icon" type="image/png"
+  href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjpB-h_d77M-jiisG2n8ahyvc2fBC5e4gAS7iq2X5lcUn3TzGU8VvFLIDMI03W5iO2Uho1B2qbDdMmPPC_f5vBhSv1cUzevdsLuUOpSD_DPiZf5gcz3vocuYW7gIjc__6cBRad0Pw0qFfbOHTXJ1HKIkE_K4TcEGT_ITiO4cLMOIyUfwUqe-7ISAdJ-dmrk/s1600/11111111111111111111.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5/800.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="/design/style.css">
 </head>
 <body>
 
-  <!-- ==================== HEADER ==================== -->
-  <header class="header" id="header">
+<div id="boot" aria-hidden="true">
+  <img class="boot-mark" id="bootMark" alt=""
+    src="https://blogger.googleusercontent.com/img/a/AVvXsEg1gffJv13tXG5Ns1n0TsfPt_WTyH4ksNUtfImGJ9CA_MkkW25zbnLwGm5IZPtFCCIF1_N44bbfQFOYcun8kHZQYqsydnbdUjuBwOaBK_39s-wEIqxnO9JKTzF7u09CS3FmvW_R18xWIInmhy_6Qi6yaW7IhkdlcnK-O126nek9dVc8_HgZ5vSqklfZnIo=s1096">
+  <div class="boot-name" id="bootName"></div>
+  <div class="boot-tag" id="bootTag"></div>
+  <div class="boot-bar"><span></span></div>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<header class="main-header" id="mainHeader">
+  <div class="header-inner">
     <div class="header-left">
-      <button class="menu-btn" id="menuBtn" aria-label="Open menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
-      <a href="https://www.coolsanime.eu.org/" class="logo">
-        <img src="https://blogger.googleusercontent.com/img/a/AVvXsEg1gffJv13tXG5Ns1n0TsfPt_WTyH4ksNUtfImGJ9CA_MkkW25zbnLwGm5IZPtFCCIF1_N44bbfQFOYcun8kHZQYqsydnbdUjuBwOaBK_39s-wEIqxnO9JKTzF7u09CS3Fmv3_R18xWIInmhy_6Qi6yaW7IhkdlcnK-O126nek9dVc8_HgZ5vSqklfZnIo=s1096" alt="CoolsAnime Logo" loading="eager">
-      </a>
+      <button class="icon-btn" id="menuBtn" data-action="nav-toggle" aria-label="Open navigation menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
     </div>
+    <a class="header-brand" href="#/" id="headerBrand">
+      <img class="brand-logo" id="brandLogo" alt="CoolsAnime"
+        src="https://blogger.googleusercontent.com/img/a/AVvXsEg1gffJv13tXG5Ns1n0TsfPt_WTyH4ksNUtfImGJ9CA_MkkW25zbnLwGm5IZPtFCCIF1_N44bbfQFOYcun8kHZQYqsydnbdUjuBwOaBK_39s-wEIqxnO9JKTzF7u09CS3FmvW_R18xWIInmhy_6Qi6yaW7IhkdlcnK-O126nek9dVc8_HgZ5vSqklfZnIo=s1096">
+      <span class="brand-text">
+        <span class="brand-name" id="brandName"></span>
+        <span class="brand-tag" id="brandTag"></span>
+      </span>
+    </a>
     <div class="header-right">
-      <button class="search-btn" id="searchBtn" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <button class="icon-btn" data-action="search-open" aria-label="Search anime"><i class="fa-solid fa-magnifying-glass"></i></button>
+      <button class="icon-btn" id="profileBtn" data-action="profile-toggle" aria-label="Open profile menu" aria-expanded="false">
+        <img id="headerAvatar" alt="" hidden>
+        <i id="headerAvatarIcon" class="fa-solid fa-user"></i>
       </button>
     </div>
-  </header>
-
-  <!-- ==================== MOBILE SIDEBAR ==================== -->
-  <div class="sidebar-overlay" id="sidebarOverlay"></div>
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-      <a href="https//www.coolsanime.eu.org/" class="logo">
-        <img src="https://blogger.googleusercontent.com/img/a/AVvXsEg1gffJv13tXG5Ns1n0TsfPt_WTyH4ksNUtfImGJ9CA_MkkW25zbnLwGm5IZPtFCCIF1_N44bbfQFOYcun8kHZQYqsydnbdUjuBwOaBK_39s-wEIqxnO9JKTzF7u09CS3Fmv3_R18xWIInmhy_6Qi6yaW7IhkdlcnK-O126nek9dVc8_HgZ5vSqklfZnIo=s1096" alt="CoolsAnime Logo">
-      </a>
-      <button class="sidebar-close" id="sidebarClose" aria-label="Close menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-    <nav class="sidebar-nav">
-      <a href="https://www.https//www.coolsanime.eu.org/" class="active"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a>
-      <a href="search.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Search</a>
-      <a href="schedule.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Schedule</a>
-      <a href="creator.html"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Creator</a>
-    </nav>
-  </aside>
-
-  <!-- ==================== SEARCH OVERLAY ==================== -->
-  <div class="search-overlay" id="searchOverlay">
-    <div class="search-top">
-      <div class="search-input-wrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" class="search-input" id="searchInput" placeholder="Search anime..." autocomplete="off">
-      </div>
-      <button class="search-close" id="searchClose" aria-label="Close search">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-    <div class="search-suggestions" id="searchSuggestions"></div>
   </div>
+</header>
 
-  <!-- ==================== HERO SLIDER ==================== -->
-  <section class="hero" id="hero">
-    <div id="heroSlides"></div>
-    <div class="hero-dots" id="heroDots"></div>
-    <div class="hero-arrows">
-      <button class="hero-arrow prev" id="heroPrev" aria-label="Previous slide">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-      </button>
-      <button class="hero-arrow next" id="heroNext" aria-label="Next slide">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-      </button>
-    </div>
-  </section>
+<nav class="drawer" id="drawer" aria-hidden="true" aria-label="Main navigation"></nav>
+<div class="search-panel" id="searchPanel" hidden role="dialog" aria-label="Search anime"></div>
+<div class="profile-menu" id="profileMenu" hidden></div>
 
-  <!-- ==================== WIDGETS ==================== -->
-  <main id="mainContent">
-    <!-- Recently Updated -->
-    <section class="section">
-      <div class="section-header">
-        <h2 class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          Recently Updated
-        </h2>
-        <a href="search.html" class="section-link">View all <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></a>
-      </div>
-      <div class="slider-wrap" id="wrap-recent">
-        <div class="slider-track" id="slider-recent"></div>
-        <button class="slider-arrow prev" data-target="recent"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
-        <button class="slider-arrow next" data-target="recent"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
-      </div>
-    </section>
+<main class="view" id="view" tabindex="-1"></main>
+<footer class="site-footer" id="siteFooter"></footer>
 
-    <!-- Trending Now -->
-    <section class="section">
-      <div class="section-header">
-        <h2 class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-          Trending Now
-        </h2>
-        <a href="search.html" class="section-link">View all <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></a>
-      </div>
-      <div class="slider-wrap" id="wrap-trending">
-        <div class="slider-track" id="slider-trending"></div>
-        <button class="slider-arrow prev" data-target="trending"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
-        <button class="slider-arrow next" data-target="trending"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
-      </div>
-    </section>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="modalRoot"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
 
-    <!-- Top Rated -->
-    <section class="section">
-      <div class="section-header">
-        <h2 class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          Top Rated
-        </h2>
-        <a href="search.html" class="section-link">View all <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></a>
-      </div>
-      <div class="slider-wrap" id="wrap-top">
-        <div class="slider-track" id="slider-top"></div>
-        <button class="slider-arrow prev" data-target="top"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
-        <button class="slider-arrow next" data-target="top"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
-      </div>
-    </section>
+<script>
+"use strict";
+/* =====================================================================
+   CoolsAnime — single-file anime streaming platform (hardened build)
+===================================================================== */
 
-    <!-- Top Airing -->
-    <section class="section">
-      <div class="section-header">
-        <h2 class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          Top Airing
-        </h2>
-        <a href="search.html" class="section-link">View all <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></a>
-      </div>
-      <div class="slider-wrap" id="wrap-airing">
-        <div class="slider-track" id="slider-airing"></div>
-        <button class="slider-arrow prev" data-target="airing"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
-        <button class="slider-arrow next" data-target="airing"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
-      </div>
-    </section>
+const CONFIG = {
+  SITE_NAME: "CoolsAnime",
+  SITE_TAGLINE: "Your Universe of Anime.",
+  API_URL: "https://graphql.anilist.co",
+  ITEMS_PER_PAGE: 24,
+  STORAGE_PREFIX: "coolsanime_",
+  DEFAULT_LANGUAGE: "sub",
+  DEFAULT_SERVER: "megacloud",
+  ENABLE_API_CACHE: true,
+  API_CACHE_DURATION: 15 * 60 * 1000,
+  ENABLE_ADS: false
+};
+const BRAND_CONFIG = {
+  name: "CoolsAnime",
+  tagline: "Your Universe of Anime.",
+  logoUrl: "https://blogger.googleusercontent.com/img/a/AVvXsEg1gffJv13tXG5Ns1n0TsfPt_WTyH4ksNUtfImGJ9CA_MkkW25zbnLwGm5IZPtFCCIF1_N44bbfQFOYcun8kHZQYqsydnbdUjuBwOaBK_39s-wEIqxnO9JKTzF7u09CS3FmvW_R18xWIInmhy_6Qi6yaW7IhkdlcnK-O126nek9dVc8_HgZ5vSqklfZnIo=s1096",
+  fallbackText: "C",
+  logoWidth: 48,
+  logoHeight: 48
+};
+const SOCIAL_LINKS = { facebook:"", x:"", instagram:"", telegram:"", discord:"" };
+const FOOTER_CONFIG = {
+  copyrightName: "CoolsAnime",
+  disclaimer: "This does not store any files on our server, we only linked to the media which is hosted on 3rd party services.",
+  year: new Date().getFullYear(),
+  contactEmail: "",
+  requestFormUrl: ""
+};
+const AD_CONFIG = { enabled:false, banner:"", native:"", discovery:"", details:"", playerSide:"", mobile:"", socialBar:"", popunder:"" };
+const MIRROR_CONFIG = { mirrors: [] };
 
-    <!-- Upcoming -->
-    <section class="section">
-      <div class="section-header">
-        <h2 class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          Upcoming
-        </h2>
-        <a href="search.html" class="section-link">View all <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></a>
-      </div>
-      <div class="slider-wrap" id="wrap-upcoming">
-        <div class="slider-track" id="slider-upcoming"></div>
-        <button class="slider-arrow prev" data-target="upcoming"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
-        <button class="slider-arrow next" data-target="upcoming"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
-      </div>
-    </section>
+/* ---------------- STREAMING SERVERS ---------------- */
+function getMegaCloudUrl(anilistId, episodeNumber, language){ return `https://megaplay.buzz/stream/ani/${anilistId}/${episodeNumber}/${language}`; }
+function getZokoAnimeUrl(anilistId, episodeNumber, language){ return `https://zokoanime.video/stream/ani/${anilistId}/${episodeNumber}/${language}`; }
+function getVidNestUrl(anilistId, episodeNumber, language){ return `https://vidnest.fun/anime/${anilistId}/${episodeNumber}/${language}`; }
+const STREAMING_SERVERS = {
+  megacloud:{ name:"MegaCloud", baseUrl:"https://megaplay.buzz/stream/ani/", buildUrl:getMegaCloudUrl },
+  zokoanime:{ name:"ZokoAnime", baseUrl:"https://zokoanime.video/stream/ani/", buildUrl:getZokoAnimeUrl },
+  vidnest:{ name:"VidNest", baseUrl:"https://vidnest.fun/anime/", buildUrl:getVidNestUrl }
+};
+const STREAM_LANGUAGES = { sub:"sub", dub:"dub" };
 
-    <!-- Completed -->
-    <section class="section">
-      <div class="section-header">
-        <h2 class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-          Completed
-        </h2>
-        <a href="search.html" class="section-link">View all <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></a>
-      </div>
-      <div class="slider-wrap" id="wrap-completed">
-        <div class="slider-track" id="slider-completed"></div>
-        <button class="slider-arrow prev" data-target="completed"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
-        <button class="slider-arrow next" data-target="completed"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
-      </div>
-    </section>
-  </main>
+const SCHEMA_VERSION = 1;
+const DEFAULT_USER_DATA = {
+  schemaVersion: SCHEMA_VERSION,
+  profile:{ username:"", displayName:"", avatar:"", bio:"", favoriteAnime:null, preferredLanguage:CONFIG.DEFAULT_LANGUAGE, preferredServer:CONFIG.DEFAULT_SERVER, memberSince:null },
+  watchlist:[], favorites:[], watching:[], completed:[], onHold:[], dropped:[], planToWatch:[],
+  watchHistory:[], episodeProgress:{},
+  settings:{ theme:"dark", accent:"#7C5CFC", autoplayNext:false, autoMarkWatched:false, showAdultContent:false, preferredQuality:"auto", preferredFormat:"" },
+  welcomeDismissed:false
+};
+const STATUS_LABEL = { RELEASING:"Airing", FINISHED:"Finished", NOT_YET_RELEASED:"Upcoming", CANCELLED:"Cancelled", HIATUS:"Hiatus" };
+const STATUS_COLOR = { RELEASING:"var(--green)", FINISHED:"var(--blue)", NOT_YET_RELEASED:"var(--amber)", CANCELLED:"var(--rose)", HIATUS:"var(--orange)" };
+const FORMAT_LABEL = { TV:"TV", TV_SHORT:"TV Short", MOVIE:"Movie", SPECIAL:"Special", OVA:"OVA", ONA:"ONA", MUSIC:"Music" };
+const LIST_DEFS = {
+  watchlist:{ title:"My Watchlist", icon:"bookmark", empty:"Your watchlist is empty", msg:"Save anime you want to watch and they'll appear here, on this device." },
+  favorites:{ title:"Favorites", icon:"heart", empty:"No favorites yet", msg:"Tap the heart on any anime to keep your all-time favorites here." },
+  watching:{ title:"Currently Watching", icon:"circle-play", empty:"Nothing in progress", msg:"Mark anime as Watching or start an episode to build your progress list." },
+  completed:{ title:"Completed", icon:"circle-check", empty:"Nothing completed yet", msg:"Finished a series? Mark it Completed and celebrate the streak." },
+  onHold:{ title:"On Hold", icon:"pause", empty:"Nothing on hold", msg:"Paused a series midway? Park it here and pick it back up anytime." },
+  dropped:{ title:"Dropped", icon:"circle-xmark", empty:"Nothing dropped", msg:"Not every show lands. Keep your dropped list honest." },
+  planToWatch:{ title:"Plan to Watch", icon:"calendar-plus", empty:"No plans yet", msg:"Queue up future watches so you never forget a recommendation." }
+};
+const GENRE_META = {
+  Action:["bolt","#F4506E","High-octane battles"], Adventure:["compass","#FF8A4C","Journeys & quests"], Comedy:["face-laugh-squint","#F5B83D","Pure serotonin"],
+  Drama:["masks-theater","#4CA6FF","Feelings, fully armed"], Ecchi:["face-flushed","#FF6FA5","Cheeky fan service"], Fantasy:["wand-magic-sparkles","#7C5CFC","Other worlds await"],
+  Hentai:["ban","#6B7280","Adults only"], Horror:["ghost","#9F7CFF","Lights off"], "Mahou Shoujo":["star","#FF6FA5","Magic & transformation"],
+  Mecha:["robot","#4CA6FF","Steel giants"], Music:["music","#00C8B8","Rhythm & sound"], Mystery:["magnifying-glass","#F5B83D","Clues everywhere"],
+  Psychological:["brain","#9F7CFF","Mind games"], Romance:["heart","#F4506E","Heart-fluttering"], "Sci-Fi":["rocket","#00C8B8","Future shock"],
+  "Slice of Life":["mug-hot","#3ED598","Everyday warmth"], Sports:["medal","#FF8A4C","All-out effort"], Supernatural:["moon","#7C5CFC","Beyond the veil"],
+  Thriller:["bolt-lightning","#F4506E","Edge of your seat"], Suspense:["eye","#F5B83D","Hold your breath"]
+};
 
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="footer">
-  <p class="footer-text">This site does not store any files on its server. All contents are provided by non-affiliated third parties.</p>
-  <p class="footer-text">&copy;Copyright 2026 - CoolsAnime. All rights reserved. Built with ❤ for Anime fans.</p>
-  <div class="footer-social">
-    <a href="https://facebook.com/alnuraraf" target="_blank" aria-label="Creator"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
-    <a href="https://www.messenger.com/t/759374997256297" target="_blank" rel="noopener" aria-label="Messenger">   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">     <path d="M21 11.5C21 6.81 16.97 3 12 3S3 6.81 3 11.5c0 2.67 1.3 5.05 3.33 6.6V21l2.8-1.54c.9.25 1.87.39 2.87.39 4.97 0 9-3.81 9-8.5z"/>     <path d="M8 13l3-3 2 2 3-3-3 5-2-2-3 1z"/>   </svg> </a>
-  </div>
-</footer>
+/* ---------------- UTILS ---------------- */
+const Utils = {
+  esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); },
+  stripHtml(html){
+    if(!html) return "";
+    const withBreaks = String(html).replace(/<br\s*\/?>/gi, "\n");
+    try{ return new DOMParser().parseFromString(withBreaks, "text/html").body.textContent.trim(); }
+    catch(e){ return withBreaks.replace(/<[^>]*>/g, "").trim(); }
+  },
+  debounce(fn, ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; },
+  sleep(ms){ return new Promise(r=>setTimeout(r, ms)); },
+  hashStr(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h<<5)-h+s.charCodeAt(i); h|=0; } return Math.abs(h); },
+  uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); },
+  compact(n){ if(n==null) return "—"; try{ return new Intl.NumberFormat("en",{notation:"compact"}).format(n); }catch(e){ return String(n); } },
+  ago(ts){ const d=Date.now()-ts, m=Math.floor(d/60000); if(m<1) return "just now"; if(m<60) return m+"m ago"; const h=Math.floor(m/60); if(h<24) return h+"h ago"; const days=Math.floor(h/24); if(days<30) return days+"d ago"; return new Date(ts).toLocaleDateString("en",{month:"short",day:"numeric",year:"numeric"}); },
+  fmtDate(o){ if(!o||!o.year) return "—"; const mo=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return (o.month?mo[o.month-1]+" ":"")+(o.day?o.day+", ":"")+o.year; },
+  countdown(sec){ if(sec==null) return ""; const d=Math.floor(sec/86400), h=Math.floor((sec%86400)/3600), m=Math.floor((sec%3600)/60); if(d>0) return d+"d "+h+"h"; if(h>0) return h+"h "+m+"m"; return m+"m"; },
+  seasonInfo(){ const m=new Date().getMonth()+1, y=new Date().getFullYear(); const s=m<=3?"WINTER":m<=6?"SPRING":m<=9?"SUMMER":"FALL"; return {season:s, year:y}; },
+  titleCase(s){ return String(s||"").toLowerCase().replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase()); },
+  safeUrl(u){ try{ const p=new URL(String(u)); return p.protocol==="https:"?p.href:""; }catch(e){ return ""; } },
+  animeTitle(m){ return (m && (m.title?.romaji || m.title?.english || m.title?.native)) || m?.title || "Untitled"; },
+  yearOf(m){ return m?.seasonYear || m?.startDate?.year || m?.year || null; },
+  download(name, text){ const blob=new Blob([text],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); },
+  copy(text){ if(navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).then(()=>true).catch(()=>Utils._copyFallback(text)); return Promise.resolve(Utils._copyFallback(text)); },
+  _copyFallback(text){ try{ const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); const ok=document.execCommand("copy"); ta.remove(); return ok; }catch(e){ return false; } },
+  coverFallback(title, id){
+    const t=String(title||"A").trim().charAt(0).toUpperCase()||"A";
+    const hue=Utils.hashStr(String(id||title||"x"))%360;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="430"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},62%,26%)"/><stop offset="1" stop-color="hsl(${(hue+60)%360},70%,14%)"/></linearGradient></defs><rect width="300" height="430" fill="url(#g)"/><text x="150" y="240" font-family="Arial,sans-serif" font-size="110" font-weight="800" fill="rgba(255,255,255,.85)" text-anchor="middle">${t}</text><text x="150" y="400" font-family="Arial,sans-serif" font-size="15" fill="rgba(255,255,255,.4)" text-anchor="middle">NO IMAGE</text></svg>`;
+    return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  },
+  brandMark(size){
+    const s=size||96;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 96 96"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#171B2E"/><stop offset="1" stop-color="#0B0E16"/></linearGradient><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C5CFC"/><stop offset="1" stop-color="#00C8B8"/></linearGradient></defs><rect width="96" height="96" rx="24" fill="url(#bg)"/><rect x="1.5" y="1.5" width="93" height="93" rx="22.5" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/><path d="M48 18 L76 76 H63.5 L48 42.5 L32.5 76 H20 Z" fill="url(#m)"/><path d="M44 56 L60 65.5 L44 75 Z" fill="#F5F5F7"/></svg>`;
+    return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  },
+  builtInAvatars(){
+    const pairs=[["#7C5CFC","#B79CFF"],["#00C8B8","#7CF5E8"],["#F4506E","#FF9FB2"],["#F5B83D","#FFE08A"],["#4CA6FF","#9FD4FF"],["#3ED598","#A5F0CE"],["#FF8A4C","#FFC59E"],["#9F7CFF","#E0CFFF"]];
+    const paths=[
+      "M48 14l9.5 21.5L80 38l-17 15.5L68 76 48 63.5 28 76l5-22.5L16 38l22.5-2.5z",
+      "M52 12L24 54h18l-6 30 34-46H50z",
+      "M48 80C28 64 16 50 16 36c0-10 8-18 18-18 6 0 11 3 14 8 3-5 8-8 14-8 10 0 18 8 18 18 0 14-12 28-32 44z",
+      "M62 14a34 34 0 1 0 20 44A28 28 0 0 1 62 14z",
+      "M48 16c6 10 6 18 0 26-6-8-6-16 0-26zM24 34c11 2 17 8 19 18-11-1-17-7-19-18zM72 34c-2 11-8 17-19 18 2-10 8-16 19-18zM30 66c8-7 16-9 26-5-7 8-15 10-26 5zM66 66c-11 5-19 3-26-5 10-4 18-2 26 5z",
+      "M14 58c8-10 16-10 24 0s16 10 24 0 16-10 24 0M14 74c8-10 16-10 24 0s16 10 24 0 16-10 24 0M14 42c8-10 16-10 24 0s16 10 24 0 16-10 24 0",
+      "M48 12c14 14 22 26 22 40a22 22 0 0 1-44 0c0-14 8-26 22-40z",
+      "M48 10l6 26 26 6-26 6-6 26-6-26-26-6 26-6zM78 62l3 10 10 3-10 3-3 10-3-10-10-3 10-3z"
+    ];
+    return pairs.map((p,i)=>{
+      const stroke=i===5;
+      const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${p[1]}"/></linearGradient></defs><rect width="96" height="96" rx="26" fill="#10141D"/><rect width="96" height="96" rx="26" fill="url(#a)" opacity=".22"/><path d="${paths[i]}" ${stroke?'fill="none" stroke="url(#a)" stroke-width="6" stroke-linecap="round"':'fill="url(#a)"'}/></svg>`;
+      return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+    });
+  },
+  compressAvatar(file){
+    return new Promise((resolve,reject)=>{
+      if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) return reject(new Error("Use a PNG, JPEG, WebP or GIF image."));
+      if(file.size>3*1024*1024) return reject(new Error("Image must be under 3 MB."));
+      const url=URL.createObjectURL(file); const img=new Image();
+      img.onload=()=>{ try{
+        const side=Math.min(img.width,img.height);
+        const c=document.createElement("canvas"); c.width=256; c.height=256;
+        const ctx=c.getContext("2d");
+        ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,256,256);
+        let out=c.toDataURL("image/webp",.85);
+        if(!out.startsWith("data:image/webp")) out=c.toDataURL("image/jpeg",.85);
+        URL.revokeObjectURL(url); resolve(out);
+      }catch(e){ URL.revokeObjectURL(url); reject(new Error("Could not process that image.")); } };
+      img.onerror=()=>{ URL.revokeObjectURL(url); reject(new Error("Could not read that image.")); };
+      img.src=url;
+    });
+  },
+  metaOf(m){ return { id:m.id, title:Utils.animeTitle(m), cover:m.coverImage?.large||m.coverImage?.extraLarge||"", format:m.format||null, year:Utils.yearOf(m), episodes:m.episodes||null, score:m.averageScore||null, genres:m.genres||[], status:m.status||null }; }
+};
+const AVATARS = Utils.builtInAvatars();
+const BRAND_MARK = Utils.brandMark(96);
 
-  <!-- ==================== SCRIPTS ==================== -->
-  <script>
-    (function() {
-      'use strict';
-
-      // ==================== API ENGINE ====================
-      const API_BASE = 'https://api.jikan.moe/v4';
-      const CACHE_TTL = 5 * 60 * 1000;
-      const RATE_DELAY = 400;
-
-      const ApiEngine = {
-        cache: {},
-        lastRequest: 0,
-        queue: [],
-        processing: false,
-
-        getCacheKey(url) {
-          return 'cache_' + url;
-        },
-
-        getCached(url) {
-          const key = this.getCacheKey(url);
-          const item = this.cache[key];
-          if (!item) {
-            try {
-              const raw = localStorage.getItem(key);
-              if (raw) {
-                const parsed = JSON.parse(raw);
-                if (Date.now() - parsed.time < CACHE_TTL) {
-                  this.cache[key] = parsed;
-                  return parsed.data;
-                }
-              }
-            } catch (e) {}
-            return null;
-          }
-          if (Date.now() - item.time < CACHE_TTL) return item.data;
-          return null;
-        },
-
-        setCache(url, data) {
-          const key = this.getCacheKey(url);
-          const payload = {
-            data,
-            time: Date.now()
-          };
-          this.cache[key] = payload;
-          try {
-            localStorage.setItem(key, JSON.stringify(payload));
-          } catch (e) {}
-        },
-
-        async fetchWithTimeout(url, timeout = 10000) {
-          const controller = new AbortController();
-          const id = setTimeout(() => controller.abort(), timeout);
-          try {
-            const response = await fetch(url, {
-              signal: controller.signal
-            });
-            clearTimeout(id);
-            return response;
-          } catch (e) {
-            clearTimeout(id);
-            throw e;
-          }
-        },
-
-        async fetch(url, retries = 3) {
-          const cached = this.getCached(url);
-          if (cached) return cached;
-
-          const now = Date.now();
-          const wait = Math.max(0, this.lastRequest + RATE_DELAY - now);
-          if (wait > 0) await new Promise(r => setTimeout(r, wait));
-          this.lastRequest = now;
-
-          let lastError;
-          for (let i = 0; i < retries; i++) {
-            try {
-              if (i > 0) await new Promise(r => setTimeout(r, 1200 * i));
-              const response = await this.fetchWithTimeout(url);
-              if (!response.ok) throw new Error('HTTP ' + response.status);
-              const json = await response.json();
-              if (!json || !json.data) throw new Error('Invalid response');
-              this.setCache(url, json);
-              return json;
-            } catch (e) {
-              lastError = e;
-            }
-          }
-          throw lastError;
-        },
-
-        async fetchSafe(url, fallbackData = null) {
-          try {
-            return await this.fetch(url);
-          } catch (e) {
-            console.warn('API fetch failed:', url, e.message);
-            return {
-              data: fallbackData
-            };
-          }
-        }
-      };
-
-      // ==================== FALLBACK DATA ====================
-      const FallbackAnime = {
-        mal_id: 0,
-        title: 'Loading...',
-        title_english: null,
-        images: {
-          jpg: {
-            image_url: '',
-            large_image_url: ''
-          }
-        },
-        score: 0,
-        episodes: 0,
-        type: 'TV',
-        status: 'Unknown',
-        genres: [],
-        synopsis: 'No description available.',
-        aired: {
-          string: ''
-        },
-        studios: [{
-          name: 'Unknown'
-        }],
-        trailer: {
-          url: null,
-          embed_url: null
-        },
-        url: '#'
-      };
-
-      function sanitize(str) {
-        if (!str) return '';
-        const div = document.createElement('div');
-        div.textContent = str;
-        return div.innerHTML;
+/* ---------------- STORAGE ---------------- */
+const StorageManager = {
+  _ok:true,
+  key(k){ return CONFIG.STORAGE_PREFIX+k; },
+  get(k,fb){ try{ const raw=localStorage.getItem(this.key(k)); return raw==null?fb:JSON.parse(raw); }catch(e){ return fb; } },
+  set(k,v){ try{ localStorage.setItem(this.key(k),JSON.stringify(v)); return true; }catch(e){ if(this._ok){ this._ok=false; UI.toast("Storage is full or unavailable — changes may not persist.","error"); setTimeout(()=>this._ok=true,8000); } return false; } },
+  remove(k){ try{ localStorage.removeItem(this.key(k)); }catch(e){} },
+  loadUser(){ const raw=this.get("user",null); const base=JSON.parse(JSON.stringify(DEFAULT_USER_DATA)); if(!raw||typeof raw!=="object") return base; return this._sanitize(raw,base); },
+  _sanitize(raw,base){
+    const u=base; u.schemaVersion=SCHEMA_VERSION;
+    ["watchlist","favorites","watching","completed","onHold","dropped","planToWatch"].forEach(l=>{
+      if(Array.isArray(raw[l])){ const seen=new Set();
+        u[l]=raw[l].filter(e=>e&&Number.isFinite(e.id)&&!seen.has(e.id)&&seen.add(e.id)).slice(0,2000)
+          .map(e=>({ id:e.id, addedAt:Number(e.addedAt)||Date.now(), meta:(e.meta&&typeof e.meta==="object")?{ id:e.id, title:String(e.meta.title||"").slice(0,300), cover:String(e.meta.cover||"").slice(0,500), format:e.meta.format||null, year:e.meta.year||null, episodes:e.meta.episodes||null, score:e.meta.score||null, genres:Array.isArray(e.meta.genres)?e.meta.genres.slice(0,20).map(String):[], status:e.meta.status||null }:null }));
       }
-
-      function getTitle(anime) {
-        return sanitize(anime.title_english || anime.title || 'Unknown');
-      }
-
-      function getImage(anime) {
-        if (!anime.images || !anime.images.jpg) return '';
-        return anime.images.jpg.large_image_url || anime.images.jpg.image_url || '';
-      }
-
-      // ==================== UNIVERSAL SLIDER ====================
-      const SliderRegistry = new Map();
-
-      function initSlider(trackId) {
-        const track = document.getElementById(trackId);
-        if (!track) return;
-        if (SliderRegistry.has(trackId)) return;
-
-        let isDown = false;
-        let startX, scrollLeft;
-        let dragStartX = 0;
-        let dragStartY = 0;
-        let didDrag = false;
-
-        function isOnCard(e) {
-          return !!(e.target && e.target.closest('.anime-card'));
-        }
-
-        function onMouseDown(e) {
-          if (isOnCard(e)) return;
-          isDown = true;
-          didDrag = false;
-          dragStartX = e.pageX;
-          dragStartY = e.pageY;
-          track.classList.add('dragging');
-          startX = e.pageX - track.offsetLeft;
-          scrollLeft = track.scrollLeft;
-        }
-
-        function onMouseLeave() {
-          isDown = false;
-          track.classList.remove('dragging');
-        }
-
-        function onMouseUp(e) {
-          isDown = false;
-          track.classList.remove('dragging');
-        }
-
-        function onMouseMove(e) {
-          if (!isDown) return;
-          e.preventDefault();
-          const x = e.pageX - track.offsetLeft;
-          const walk = (x - startX) * 1.5;
-          if (Math.abs(walk) > 4) didDrag = true;
-          track.scrollLeft = scrollLeft - walk;
-        }
-
-        function onWheel(e) {
-          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-            e.preventDefault();
-            track.scrollLeft += e.deltaY;
-          }
-        }
-
-        track.addEventListener('mousedown', onMouseDown);
-        track.addEventListener('mouseleave', onMouseLeave);
-        track.addEventListener('mouseup', onMouseUp);
-        track.addEventListener('mousemove', onMouseMove);
-        track.addEventListener('wheel', onWheel, {
-          passive: false
-        });
-
-        let touchStartX = 0;
-        let touchScrollLeft = 0;
-        let touchStartY = 0;
-        let touchDragged = false;
-        let touchOnCard = false;
-
-        track.addEventListener('touchstart', (e) => {
-          const t = e.touches[0];
-          touchStartX = t.clientX;
-          touchStartY = t.clientY;
-          touchScrollLeft = track.scrollLeft;
-          touchDragged = false;
-          touchOnCard = !!(e.target && e.target.closest('.anime-card'));
-        }, {
-          passive: true
-        });
-
-        track.addEventListener('touchmove', (e) => {
-          const t = e.touches[0];
-          const diffX = Math.abs(touchStartX - t.clientX);
-          const diffY = Math.abs(touchStartY - t.clientY);
-          if (diffX > 8 || diffY > 8) touchDragged = true;
-          if (!touchOnCard || touchDragged) {
-            track.scrollLeft = touchScrollLeft + (touchStartX - t.clientX);
-          }
-        }, {
-          passive: true
-        });
-
-        track.addEventListener('touchend', (e) => {
-          if (touchOnCard && !touchDragged) {
-            const t = e.changedTouches[0];
-            const el = document.elementFromPoint(t.clientX, t.clientY);
-            const card = el ? el.closest('.anime-card') : null;
-            if (card) {
-              const href = card.getAttribute('href');
-              if (href && href !== '#') window.location.href = href;
-            }
-          }
-        }, {
-          passive: true
-        });
-
-        SliderRegistry.set(trackId, {
-          track
-        });
-      }
-
-      function slideTrack(trackId, direction) {
-        const track = document.getElementById(trackId);
-        if (!track) return;
-        const card = track.querySelector('.anime-card');
-        const scrollAmount = card ? (card.offsetWidth + 16) * 4 : 600;
-        track.scrollBy({
-          left: direction * scrollAmount,
-          behavior: 'smooth'
-        });
-      }
-
-      document.querySelectorAll('.slider-arrow').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          const target = btn.dataset.target;
-          const direction = btn.classList.contains('prev') ? -1 : 1;
-          slideTrack('slider-' + target, direction);
-        });
+    });
+    if(raw.profile&&typeof raw.profile==="object"){ const p=raw.profile;
+      u.profile={ username:String(p.username||"").slice(0,20), displayName:String(p.displayName||"").slice(0,40),
+        avatar:(typeof p.avatar==="string"&&(p.avatar.startsWith("data:image/")||p.avatar==="")&&p.avatar.length<600000)?p.avatar:"",
+        bio:String(p.bio||"").slice(0,160),
+        favoriteAnime:(p.favoriteAnime&&Number.isFinite(p.favoriteAnime.id))?{id:p.favoriteAnime.id,title:String(p.favoriteAnime.title||"").slice(0,300)}:null,
+        preferredLanguage:STREAM_LANGUAGES[p.preferredLanguage]?p.preferredLanguage:CONFIG.DEFAULT_LANGUAGE,
+        preferredServer:STREAMING_SERVERS[p.preferredServer]?p.preferredServer:CONFIG.DEFAULT_SERVER,
+        memberSince:Number(p.memberSince)||null };
+    }
+    if(Array.isArray(raw.watchHistory)){ const seen=new Set();
+      u.watchHistory=raw.watchHistory.filter(h=>h&&Number.isFinite(h.id)&&!seen.has(h.id)&&seen.add(h.id)).slice(0,150)
+        .map(h=>({ id:h.id, title:String(h.title||"").slice(0,300), cover:String(h.cover||"").slice(0,500), episode:Math.max(1,Math.floor(Number(h.episode)||1)), watchedAt:Number(h.watchedAt)||Date.now(), server:STREAMING_SERVERS[h.server]?h.server:CONFIG.DEFAULT_SERVER, language:STREAM_LANGUAGES[h.language]?h.language:CONFIG.DEFAULT_LANGUAGE, total:h.total||null }));
+    }
+    if(raw.episodeProgress&&typeof raw.episodeProgress==="object"){
+      Object.keys(raw.episodeProgress).slice(0,2000).forEach(k=>{ if(!/^\d+$/.test(k)) return; const p=raw.episodeProgress[k]; if(!p||typeof p!=="object") return;
+        const watched=Array.isArray(p.watched)?[...new Set(p.watched.map(Number).filter(n=>Number.isFinite(n)&&n>=1&&n<100000))].slice(0,6000).sort((a,b)=>a-b):[];
+        u.episodeProgress[k]={ watched, lastEpisode:Math.max(0,Math.floor(Number(p.lastEpisode)||0)), total:Number(p.total)||null, updatedAt:Number(p.updatedAt)||Date.now() };
       });
+    }
+    if(raw.settings&&typeof raw.settings==="object"){ const s=raw.settings;
+      u.settings={ theme:s.theme==="light"?"light":"dark", accent:/^#[0-9a-fA-F]{6}$/.test(s.accent||"")?s.accent:"#7C5CFC",
+        autoplayNext:!!s.autoplayNext, autoMarkWatched:!!s.autoMarkWatched, showAdultContent:!!s.showAdultContent,
+        preferredQuality:["auto","1080p","720p","480p"].includes(s.preferredQuality)?s.preferredQuality:"auto",
+        preferredFormat:FORMAT_LABEL[s.preferredFormat]?s.preferredFormat:"" };
+    }
+    u.welcomeDismissed=!!raw.welcomeDismissed;
+    return u;
+  },
+  saveUser(u){ return this.set("user",u); },
+  exportData(){ return JSON.stringify({ app:CONFIG.SITE_NAME, schemaVersion:SCHEMA_VERSION, exportedAt:new Date().toISOString(), data:App.user },null,2); },
+  importData(text){ let obj; try{ obj=JSON.parse(text); }catch(e){ throw new Error("That file is not valid JSON."); }
+    const raw=(obj&&typeof obj==="object"&&obj.data)?obj.data:obj;
+    if(!raw||typeof raw!=="object"||(!Array.isArray(raw.watchlist)&&!raw.profile&&!Array.isArray(raw.favorites))) throw new Error("This file doesn't look like an "+CONFIG.SITE_NAME+" backup.");
+    if(raw.schemaVersion&&raw.schemaVersion>SCHEMA_VERSION) throw new Error("Backup was created by a newer version.");
+    return this._sanitize(raw,JSON.parse(JSON.stringify(DEFAULT_USER_DATA)));
+  },
+  clearUserData(){ try{ const keys=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith(CONFIG.STORAGE_PREFIX)) keys.push(k); } keys.forEach(k=>localStorage.removeItem(k)); }catch(e){}
+    try{ Object.keys(sessionStorage).forEach(k=>{ if(k.startsWith(CONFIG.STORAGE_PREFIX)) sessionStorage.removeItem(k); }); }catch(e){} }
+};
 
-      // ==================== HERO SLIDER ====================
-      const HeroSlider = {
-        slides: [],
-        current: 0,
-        autoplay: null,
-        isTransitioning: false,
-        touchStartX: 0,
+/* ---------------- USER / LIBRARY / HISTORY ---------------- */
+const UserManager = {
+  save(){ StorageManager.saveUser(App.user); UI.refreshBadges(); UI.refreshHeaderAvatar(); },
+  inList(list,id){ return (App.user[list]||[]).some(e=>e.id===id); },
+  findEntry(list,id){ return (App.user[list]||[]).find(e=>e.id===id); },
+  toggleList(list,media){ const id=media.id; const arr=App.user[list]; const idx=arr.findIndex(e=>e.id===id);
+    if(idx>=0){ const removed=arr.splice(idx,1)[0]; this.save(); return {added:false,removed}; }
+    arr.unshift({ id, addedAt:Date.now(), meta:media.title?Utils.metaOf(media):(media.meta||null) }); this.save(); return {added:true}; },
+  removeFrom(list,id){ const arr=App.user[list]; const i=arr.findIndex(e=>e.id===id); if(i>=0){ const removed=arr.splice(i,1)[0]; this.save(); return removed; } return null; },
+  restore(list,entry){ if(entry&&!this.inList(list,entry.id)){ App.user[list].unshift(entry); this.save(); } },
+  statusOf(id){ for(const l of ["watching","completed","onHold","dropped","planToWatch"]) if(this.inList(l,id)) return l; return ""; },
+  setStatus(id,status,media){ ["watching","completed","onHold","dropped","planToWatch"].forEach(l=>{ if(l!==status) this.removeFrom(l,id); });
+    if(status&&!this.inList(status,id)) App.user[status].unshift({ id, addedAt:Date.now(), meta:media?(media.coverImage?Utils.metaOf(media):(media.meta||{id,title:media.title||"",cover:media.cover||"",format:media.format||null,year:media.year||null,episodes:media.episodes||null,score:media.score||null,genres:media.genres||[],status:media.status||null})):null });
+    this.save(); },
+  progress(id){ return App.user.episodeProgress[id]||{watched:[],lastEpisode:0,total:null,updatedAt:0}; },
+  _ensure(id){ if(!App.user.episodeProgress[id]) App.user.episodeProgress[id]={watched:[],lastEpisode:0,total:null,updatedAt:Date.now()}; return App.user.episodeProgress[id]; },
+  markWatched(id,ep,total){ const p=this._ensure(id); if(!p.watched.includes(ep)) p.watched.push(ep); p.watched.sort((a,b)=>a-b); p.lastEpisode=ep; if(total) p.total=total; p.updatedAt=Date.now(); this.save(); },
+  markUnwatched(id,ep){ const p=this._ensure(id); p.watched=p.watched.filter(n=>n!==ep); p.updatedAt=Date.now(); this.save(); },
+  markUpTo(id,ep,total){ const p=this._ensure(id); const s=new Set(p.watched); for(let i=1;i<=ep;i++) s.add(i); p.watched=[...s].sort((a,b)=>a-b); p.lastEpisode=Math.max(p.lastEpisode,ep); if(total) p.total=total; p.updatedAt=Date.now(); this.save(); },
+  recordWatch(meta,ep,server,language,total){ const h=App.user.watchHistory; const i=h.findIndex(x=>x.id===meta.id);
+    const entry={ id:meta.id, title:meta.title||"", cover:meta.cover||"", episode:ep, watchedAt:Date.now(), server, language, total:total||null };
+    if(i>=0){ entry.title=entry.title||h[i].title; entry.cover=entry.cover||h[i].cover; h.splice(i,1); }
+    h.unshift(entry); if(h.length>150) h.length=150;
+    const p=this._ensure(meta.id); p.lastEpisode=ep; if(total) p.total=total; p.updatedAt=Date.now();
+    if(App.user.settings.autoMarkWatched&&!p.watched.includes(ep)){ p.watched.push(ep); p.watched.sort((a,b)=>a-b); }
+    this.save(); },
+  removeHistory(id){ App.user.watchHistory=App.user.watchHistory.filter(h=>h.id!==id); this.save(); },
+  clearHistory(){ const old=App.user.watchHistory; App.user.watchHistory=[]; this.save(); return old; },
+  stats(){ const u=App.user; const prog=Object.values(u.episodeProgress);
+    return { episodes:prog.reduce((s,p)=>s+p.watched.length,0), anime:prog.filter(p=>p.watched.length>0).length,
+      watching:u.watching.length, completed:u.completed.length, planToWatch:u.planToWatch.length, onHold:u.onHold.length,
+      dropped:u.dropped.length, favorites:u.favorites.length, watchlist:u.watchlist.length, history:u.watchHistory.length }; }
+};
+const HistoryManager = { continueList(){ return App.user.watchHistory.map(h=>{ const p=UserManager.progress(h.id); return {...h, watchedCount:p.watched.length, total:p.total||h.total||null, resumeEp:p.lastEpisode||h.episode||1}; }); } };
 
-        async load() {
-          const container = document.getElementById('heroSlides');
-          const dotsContainer = document.getElementById('heroDots');
-          if (!container || !dotsContainer) return;
+/* ---------------- ANILIST API ---------------- */
+const AniListAPI = (() => {
+  const CARD_FIELDS = `id title{romaji english native} coverImage{extraLarge large color} bannerImage description(asHtml:false) format status episodes duration season seasonYear startDate{year month day} genres averageScore popularity favourites isAdult nextAiringEpisode{episode airingAt timeUntilAiring}`;
+  const LIST_QUERY = `query($page:Int,$perPage:Int,$sort:[MediaSort],$search:String,$genre:String,$format:MediaFormat,$season:MediaSeason,$year:Int,$status:MediaStatus,$score:Int,$isAdult:Boolean){Page(page:$page,perPage:$perPage){pageInfo{total currentPage lastPage hasNextPage}media(type:ANIME,sort:$sort,search:$search,genre:$genre,format:$format,season:$season,seasonYear:$year,status:$status,averageScore_greater:$score,isAdult:$isAdult){${CARD_FIELDS}}}}`;
+  const DETAIL_QUERY = `query($id:Int){Media(id:$id,type:ANIME){${CARD_FIELDS} meanScore endDate{year month day} tags{name rank isMediaSpoiler} studios(isMain:true){nodes{name}} trailer{id site} rankings{rank type context year season allTime} streamingEpisodes{title site} characters(page:1,perPage:12,sort:[ROLE,RELEVANCE]){edges{role node{id name{full} image{large}} voiceActors(language:JAPANESE,sort:[RELEVANCE]){id name{full} image{large}}}} recommendations(page:1,perPage:14){nodes{mediaRecommendation{${CARD_FIELDS}}}} relations{edges{relationType node{id type title{romaji english} coverImage{large extraLarge} format seasonYear status episodes averageScore genres}}}}}`;
+  const mem=new Map(), pending=new Map(), queue=[];
+  let draining=false, lastAt=0, rateToastAt=0;
+  function cacheKey(q,v){ return "c_"+Utils.hashStr(q+JSON.stringify(v||{})); }
+  function readCache(key){ if(!CONFIG.ENABLE_API_CACHE) return null; const m=mem.get(key); if(m&&Date.now()-m.t<CONFIG.API_CACHE_DURATION) return m.d;
+    try{ const raw=sessionStorage.getItem(CONFIG.STORAGE_PREFIX+key); if(raw){ const p=JSON.parse(raw); if(Date.now()-p.t<CONFIG.API_CACHE_DURATION){ mem.set(key,p); return p.d; } sessionStorage.removeItem(CONFIG.STORAGE_PREFIX+key); } }catch(e){} return null; }
+  function writeCache(key,data){ if(!CONFIG.ENABLE_API_CACHE) return; const rec={t:Date.now(),d:data}; mem.set(key,rec); if(mem.size>80){ mem.delete(mem.keys().next().value); }
+    try{ const s=JSON.stringify(rec); if(s.length<350000) sessionStorage.setItem(CONFIG.STORAGE_PREFIX+key,s); }catch(e){} }
+  async function rawFetch(query,variables){ const ctrl=new AbortController(); const to=setTimeout(()=>ctrl.abort(),16000); let res;
+    try{ res=await fetch(CONFIG.API_URL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query,variables}),signal:ctrl.signal}); }
+    catch(e){ clearTimeout(to); throw new Error("Network unavailable — check your connection and retry."); }
+    clearTimeout(to);
+    if(res.status===429){ const after=Math.min(parseInt(res.headers.get("Retry-After")||"30",10)||30,65); const err=new Error("AniList rate limit reached."); err.rate=true; err.after=after; throw err; }
+    if(!res.ok) throw new Error("AniList is unavailable right now (HTTP "+res.status+").");
+    let json; try{ json=await res.json(); }catch(e){ throw new Error("Received a malformed response from AniList."); }
+    if(json.errors?.length) throw new Error(json.errors[0].message||"AniList query failed.");
+    return json.data; }
+  function drain(){ if(draining) return; draining=true;
+    const step=()=>{ const item=queue.shift(); if(!item){ draining=false; return; }
+      const wait=Math.max(0,lastAt+420-Date.now());
+      setTimeout(async()=>{ lastAt=Date.now(); try{ item.res(await item.job()); }catch(e){ item.rej(e); } step(); },wait); };
+    step(); }
+  function request(query,variables){ const key=cacheKey(query,variables); const cached=readCache(key); if(cached) return Promise.resolve(cached); if(pending.has(key)) return pending.get(key);
+    const p=new Promise((res,rej)=>{ queue.push({res,rej,job:async()=>{ let attempt=0; for(;;){ try{ return await rawFetch(query,variables); }catch(e){ if(e.rate&&attempt<2){ if(Date.now()-rateToastAt>20000){ rateToastAt=Date.now(); UI.toast("AniList rate limit — waiting a moment, then retrying…","warn"); } await Utils.sleep(e.after*1000); attempt++; continue; } throw e; } } }}); drain(); })
+      .then(d=>{ writeCache(key,d); pending.delete(key); return d; }).catch(e=>{ pending.delete(key); throw e; });
+    pending.set(key,p); return p; }
+  const adultVar=()=>App.user.settings.showAdultContent?undefined:false;
+  function pageQuery(vars){ return request(LIST_QUERY,{page:1,perPage:CONFIG.ITEMS_PER_PAGE,isAdult:adultVar(),...vars}).then(d=>({pageInfo:d?.Page?.pageInfo||{total:0,currentPage:1,lastPage:1,hasNextPage:false},media:(d?.Page?.media||[]).filter(Boolean)})); }
+  return {
+    getTrending(page=1){ return pageQuery({page,sort:["TRENDING_DESC"]}); },
+    getPopular(page=1){ return pageQuery({page,sort:["POPULARITY_DESC"]}); },
+    getAiring(page=1){ return pageQuery({page,sort:["POPULARITY_DESC"],status:"RELEASING"}); },
+    getUpcoming(page=1){ return pageQuery({page,sort:["POPULARITY_DESC"],status:"NOT_YET_RELEASED"}); },
+    getTopRated(page=1){ return pageQuery({page,sort:["SCORE_DESC"]}); },
+    getSeasonalAnime(season,year,page=1){ return pageQuery({page,season,year,sort:["POPULARITY_DESC"]}); },
+    searchAnime(query,page=1,perPage){ return request(LIST_QUERY,{page,perPage:perPage||CONFIG.ITEMS_PER_PAGE,search:query,sort:["SEARCH_MATCH"],isAdult:adultVar()}).then(d=>({pageInfo:d?.Page?.pageInfo||{},media:(d?.Page?.media||[]).filter(Boolean)})); },
+    getAnimeDetails(id){ return request(DETAIL_QUERY,{id}).then(d=>{ if(!d?.Media) throw new Error("This anime couldn't be found on AniList."); return d.Media; }); },
+    getAnimeByGenre(genre,page=1){ return pageQuery({page,genre,sort:["POPULARITY_DESC"]}); },
+    getAnimeByFilters(filters,page=1){ const v={page}; if(filters.search) v.search=filters.search; if(filters.genre) v.genre=filters.genre; if(filters.format) v.format=filters.format; if(filters.season) v.season=filters.season; if(filters.year) v.year=Number(filters.year); if(filters.status) v.status=filters.status; if(Number(filters.score)>0) v.score=Number(filters.score); v.sort=[filters.sort||"POPULARITY_DESC"]; return pageQuery(v); },
+    getRecommendations(id){ return request(`query($id:Int){Media(id:$id,type:ANIME){recommendations(page:1,perPage:14){nodes{mediaRecommendation{${CARD_FIELDS}}}}}}`,{id}).then(d=>(d?.Media?.recommendations?.nodes||[]).map(n=>n.mediaRecommendation).filter(Boolean)); },
+    getRelatedAnime(id){ return request(`query($id:Int){Media(id:$id,type:ANIME){relations{edges{relationType node{id type title{romaji english} coverImage{large} format seasonYear status episodes averageScore}}}}}`,{id}).then(d=>(d?.Media?.relations?.edges||[]).filter(e=>e.node?.type==="ANIME")); },
+    getCharacters(id){ return request(`query($id:Int){Media(id:$id,type:ANIME){characters(page:1,perPage:12,sort:[ROLE,RELEVANCE]){edges{role node{id name{full} image{large}} voiceActors(language:JAPANESE,sort:[RELEVANCE]){id name{full}}}}}}`,{id}).then(d=>d?.Media?.characters?.edges||[]); }
 
-          container.innerHTML = `
-            <div class="hero-slide active" style="opacity:1;z-index:2;">
-              <div class="hero-bg hero-skeleton-bg"></div>
-              <div class="hero-overlay"></div>
-              <div class="hero-content">
-                <div class="hero-skeleton-badge"></div>
-                <div class="hero-skeleton-title"></div>
-                <div class="hero-skeleton-meta"></div>
-                <div class="hero-skeleton-genres">
-                  <span></span><span></span><span></span>
-                </div>
-                <div class="hero-skeleton-synopsis">
-                  <span></span><span></span><span></span>
-                </div>
-                <div class="hero-skeleton-buttons">
-                  <span></span><span></span>
-                </div>
-              </div>
-            </div>
-          `;
+    // ===========================================================================
+    //  ⚠️  SOURCE FILE ENDED HERE  ⚠️
+    //
+    //  The remainder of the application is not present in the file you supplied:
+    //     • remaining AniListAPI methods (if any)
+    //     • UI object   (toast, modal, drawer, search panel, profile menu …)
+    //     • App object  (state, router, boot sequence, view renderers)
+    //     • Home / Discover / Details / Watch / Library / Genre / Profile /
+    //       Settings / Info-page renderers
+    //     • All event handlers, keyboard shortcuts, and App.init()
+    //
+    //  👉  Paste the rest of your original JS block here. All brand changes
+    //      (CoolsAnime, header/footer banner, favicon) already applied to the
+    //      head + body + config above will remain in effect.
+    // ===========================================================================
 
-          try {
-            const res = await ApiEngine.fetchSafe(`${API_BASE}/top/anime?filter=airing&limit=12`);
-            const data = (res && res.data) ? res.data : [];
-            if (!data.length) {
-              const fallback = await ApiEngine.fetchSafe(`${API_BASE}/top/anime?limit=12`);
-              this.slides = (fallback && fallback.data) ? fallback.data : [];
-            } else {
-              this.slides = data;
-            }
-          } catch (e) {
-            this.slides = [];
-          }
-
-          if (!this.slides.length) {
-            container.innerHTML =
-              '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-muted);">Unable to load hero slides.</div>';
-            return;
-          }
-
-          container.innerHTML = '';
-          dotsContainer.innerHTML = '';
-
-          this.slides.forEach((anime, i) => {
-            const img = getImage(anime);
-            const title = getTitle(anime);
-            const genres = (anime.genres || []).slice(0, 3).map(g => sanitize(g.name)).join(
-              '</span><span class="hero-genre">');
-            const synopsis = sanitize(anime.synopsis || 'No synopsis available.');
-            const score = anime.score ? anime.score.toFixed(2) : 'N/A';
-            const episodes = anime.episodes || '?';
-            const type = sanitize(anime.type || 'TV');
-            const malId = anime.mal_id;
-
-            const slide = document.createElement('div');
-            slide.className = 'hero-slide' + (i === 0 ? ' active' : '');
-            slide.innerHTML = `
-              <div class="hero-bg" style="background-image:url('${img}')"></div>
-              <div class="hero-overlay"></div>
-              <div class="hero-content">
-                <div class="hero-badge">${type}</div>
-                <h1 class="hero-title">${title}</h1>
-                <div class="hero-meta">
-                  <span class="score"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>${score}</span>
-                  <span class="dot"></span>
-                  <span>${episodes} Episodes</span>
-                  <span class="dot"></span>
-                  <span>${sanitize(anime.status || 'Unknown')}</span>
-                </div>
-                <div class="hero-genres"><span class="hero-genre">${genres}</span></div>
-                <p class="hero-synopsis clamp-3">${synopsis}</p>
-                <div class="hero-buttons">
-                  <a href="watch.html?id=${malId}&ep=1" class="btn btn-primary">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    Watch Now
-                  </a>
-                  <a href="anime.html?id=${malId}" class="btn btn-secondary">Details</a>
-                </div>
-              </div>
-            `;
-            container.appendChild(slide);
-
-            const dot = document.createElement('button');
-            dot.className = 'hero-dot' + (i === 0 ? ' active' : '');
-            dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
-            dot.addEventListener('click', () => this.goTo(i));
-            dotsContainer.appendChild(dot);
-          });
-
-          this.startAutoplay();
-          this.bindGestures();
-        },
-
-        goTo(index) {
-          if (this.isTransitioning || index === this.current) return;
-          this.isTransitioning = true;
-          const slides = document.querySelectorAll('.hero-slide');
-          const dots = document.querySelectorAll('.hero-dot');
-          if (!slides[this.current] || !slides[index]) {
-            this.isTransitioning = false;
-            return;
-          }
-
-          slides[this.current].classList.remove('active');
-          slides[index].classList.add('active');
-          if (dots[this.current]) dots[this.current].classList.remove('active');
-          if (dots[index]) dots[index].classList.add('active');
-
-          this.current = index;
-          setTimeout(() => {
-            this.isTransitioning = false;
-          }, 850);
-          this.resetAutoplay();
-        },
-
-        next() {
-          const nextIndex = (this.current + 1) % this.slides.length;
-          this.goTo(nextIndex);
-        },
-
-        prev() {
-          const prevIndex = (this.current - 1 + this.slides.length) % this.slides.length;
-          this.goTo(prevIndex);
-        },
-
-        startAutoplay() {
-          if (this.autoplay) clearInterval(this.autoplay);
-          this.autoplay = setInterval(() => this.next(), 6000);
-        },
-
-        resetAutoplay() {
-          this.startAutoplay();
-        },
-
-        bindGestures() {
-          const hero = document.getElementById('hero');
-          if (!hero) return;
-          hero.addEventListener('touchstart', (e) => {
-            this.touchStartX = e.touches[0].clientX;
-          }, {
-            passive: true
-          });
-          hero.addEventListener('touchend', (e) => {
-            const diff = this.touchStartX - e.changedTouches[0].clientX;
-            if (Math.abs(diff) > 50) {
-              diff > 0 ? this.next() : this.prev();
-            }
-          }, {
-            passive: true
-          });
-        }
-      };
-
-      document.getElementById('heroPrev').addEventListener('click', () => HeroSlider.prev());
-      document.getElementById('heroNext').addEventListener('click', () => HeroSlider.next());
-
-      // ==================== WIDGET LOADER ====================
-      const Widgets = {
-        recent: {
-          url: `${API_BASE}/seasons/now?limit=15`,
-          el: 'slider-recent',
-          title: 'Recently Updated'
-        },
-        trending: {
-          url: `${API_BASE}/top/anime?filter=bypopularity&limit=15`,
-          el: 'slider-trending',
-          title: 'Trending Now'
-        },
-        top: {
-          url: `${API_BASE}/top/anime?limit=15`,
-          el: 'slider-top',
-          title: 'Top Rated'
-        },
-        airing: {
-          url: `${API_BASE}/top/anime?filter=airing&limit=15`,
-          el: 'slider-airing',
-          title: 'Top Airing'
-        },
-        upcoming: {
-          url: `${API_BASE}/seasons/upcoming?limit=15`,
-          el: 'slider-upcoming',
-          title: 'Upcoming'
-        },
-        completed: {
-          url: `${API_BASE}/anime?status=complete&order_by=score&sort=desc&limit=15`,
-          el: 'slider-completed',
-          title: 'Completed'
-        }
-      };
-
-      function renderSkeletons(containerId, count = 8) {
-        const container = document.getElementById(containerId);
-        if (!container) return;
-        container.innerHTML = '';
-        for (let i = 0; i < count; i++) {
-          const card = document.createElement('div');
-          card.className = 'skeleton-card';
-          card.innerHTML =
-            '<div class="skeleton skeleton-img"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text short"></div>';
-          container.appendChild(card);
-        }
-      }
-
-      function renderAnimeCard(anime) {
-        const malId = anime.mal_id || 0;
-        const img = getImage(anime) ||
-          'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-        const title = getTitle(anime);
-        const score = anime.score ? anime.score.toFixed(1) : '';
-        const episodes = anime.episodes || (anime.type === 'Movie' ? '1' : '?');
-        const type = sanitize(anime.type || 'TV');
-
-        return `
-          <a href="anime.html?id=${malId}" class="anime-card fade-in">
-            <div class="card-img-wrap">
-              <img src="${img}" alt="${title}" loading="lazy">
-              <div class="card-gradient"></div>
-              <div class="card-badges">
-                <span class="badge badge-hd">HD</span>
-                ${score ? `<span class="badge badge-score">${score}</span>` : ''}
-                ${episodes ? `<span class="badge badge-ep">EP ${episodes}</span>` : ''}
-                <span class="badge badge-type">${type}</span>
-              </div>
-            </div>
-            <div class="card-info">
-              <div class="card-title clamp-2">${title}</div>
-            </div>
-          </a>
-        `;
-      }
-
-      async function loadWidget(key) {
-        const config = Widgets[key];
-        const container = document.getElementById(config.el);
-        if (!container) return;
-
-        renderSkeletons(config.el, 8);
-
-        try {
-          const res = await ApiEngine.fetchSafe(config.url);
-          const data = (res && res.data) ? res.data : [];
-          container.innerHTML = '';
-
-          if (!data.length) {
-            container.innerHTML =
-              '<div style="padding:20px;color:var(--text-muted);font-size:0.9rem;">No anime found.</div>';
-            return;
-          }
-
-          data.forEach((anime, i) => {
-            if (!anime) return;
-            const html = renderAnimeCard(anime);
-            container.insertAdjacentHTML('beforeend', html);
-          });
-
-          initSlider(config.el);
-        } catch (e) {
-          console.error('Widget load error:', key, e);
-          container.innerHTML =
-            '<div style="padding:20px;color:var(--text-muted);font-size:0.9rem;">Failed to load. Please refresh.</div>';
-        }
-      }
-
-      // ==================== SEARCH OVERLAY ====================
-      const SearchOverlay = {
-        overlay: document.getElementById('searchOverlay'),
-        input: document.getElementById('searchInput'),
-        suggestions: document.getElementById('searchSuggestions'),
-        debounceTimer: null,
-
-        open() {
-          this.overlay.classList.add('active');
-          document.body.style.overflow = 'hidden';
-          setTimeout(() => this.input.focus(), 100);
-        },
-
-        close() {
-          this.overlay.classList.remove('active');
-          document.body.style.overflow = '';
-          this.input.value = '';
-          this.suggestions.innerHTML = '';
-        },
-
-        renderSearchResult(anime) {
-          const malId = anime.mal_id || 0;
-          const img = getImage(anime) ||
-            'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-          const title = getTitle(anime);
-          const score = anime.score ? anime.score.toFixed(1) : '';
-          const episodes = anime.episodes || (anime.type === 'Movie' ? '1' : '?');
-          const type = sanitize(anime.type || 'TV');
-
-          return `
-            <a href="anime.html?id=${malId}" class="search-result-item fade-in">
-              <img class="search-result-img" src="${img}" alt="${title}" loading="lazy">
-              <div class="search-result-info">
-                <div class="search-result-title">${title}</div>
-                <div class="search-result-meta">
-                  <span class="badge badge-hd">HD</span>
-                  ${score ? `<span class="badge badge-score">⭐ ${score}</span>` : ''}
-                  ${episodes ? `<span class="badge badge-ep">EP ${episodes}</span>` : ''}
-                  <span class="badge badge-type">${type}</span>
-                </div>
-              </div>
-            </a>
-          `;
-        },
-
-        async search(query) {
-          if (!query || query.length < 2) {
-            this.suggestions.innerHTML =
-              '<div class="search-empty">Type at least 2 characters to search</div>';
-            return;
-          }
-          this.suggestions.innerHTML = '<div class="search-empty">Searching...</div>';
-          try {
-            const res = await ApiEngine.fetchSafe(
-              `${API_BASE}/anime?q=${encodeURIComponent(query)}&limit=15`);
-            const data = (res && res.data) ? res.data : [];
-            if (!data.length) {
-              this.suggestions.innerHTML = '<div class="search-empty">No results found.</div>';
-              return;
-            }
-            this.suggestions.innerHTML = data.map(anime => this.renderSearchResult(anime)).join('');
-            // Close overlay when a result is clicked (after navigation begins)
-            this.suggestions.querySelectorAll('.search-result-item').forEach(item => {
-              item.addEventListener('click', (e) => {
-                setTimeout(() => this.close(), 50);
-              });
-            });
-          } catch (e) {
-            this.suggestions.innerHTML =
-              '<div class="search-empty">Search failed. Try again.</div>';
-          }
-        },
-
-        init() {
-          document.getElementById('searchBtn').addEventListener('click', () => this.open());
-          document.getElementById('searchClose').addEventListener('click', () => this.close());
-          this.overlay.addEventListener('click', (e) => {
-            if (e.target === this.overlay) this.close();
-          });
-          this.input.addEventListener('input', (e) => {
-            clearTimeout(this.debounceTimer);
-            this.debounceTimer = setTimeout(() => this.search(e.target.value.trim()), 400);
-          });
-          this.input.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') this.close();
-          });
-          document.addEventListener('keydown', (e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-              e.preventDefault();
-              this.open();
-            }
-          });
-        }
-      };
-
-      // ==================== MOBILE NAV ====================
-      const MobileNav = {
-        sidebar: document.getElementById('sidebar'),
-        overlay: document.getElementById('sidebarOverlay'),
-
-        open() {
-          this.sidebar.classList.add('active');
-          this.overlay.classList.add('active');
-          document.body.style.overflow = 'hidden';
-        },
-
-        close() {
-          this.sidebar.classList.remove('active');
-          this.overlay.classList.remove('active');
-          document.body.style.overflow = '';
-        },
-
-        init() {
-          document.getElementById('menuBtn').addEventListener('click', () => this.open());
-          document.getElementById('sidebarClose').addEventListener('click', () => this.close());
-          this.overlay.addEventListener('click', () => this.close());
-        }
-      };
-
-      // ==================== HEADER SCROLL ====================
-      function initHeaderScroll() {
-        const header = document.getElementById('header');
-        let ticking = false;
-        window.addEventListener('scroll', () => {
-          if (!ticking) {
-            requestAnimationFrame(() => {
-              header.classList.toggle('scrolled', window.scrollY > 40);
-              ticking = false;
-            });
-            ticking = true;
-          }
-        }, {
-          passive: true
-        });
-      }
-
-      // ==================== APP INIT ====================
-      async function initApp() {
-        initHeaderScroll();
-        MobileNav.init();
-        SearchOverlay.init();
-
-        const promises = [
-          HeroSlider.load(),
-          ...Object.keys(Widgets).map(key => loadWidget(key))
-        ];
-
-        await Promise.allSettled(promises);
-
-        let resizeTimer;
-        window.addEventListener('resize', () => {
-          clearTimeout(resizeTimer);
-          resizeTimer = setTimeout(() => {}, 250);
-        });
-      }
-
-      if (!window.__appInitialized) {
-        window.__appInitialized = true;
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', initApp);
-        } else {
-          initApp();
-        }
-      }
-    })();
-  </script>
+  };
+})();
+</script>
 </body>
 </html>
